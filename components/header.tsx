@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -25,60 +26,93 @@ import {
 } from "@/components/ui/sheet";
 
 /* -------------------------------------------------------------------------- */
-/*  Content — edit this block, the markup below doesn't need to change         */
+/*  Agency Content                                                            */
 /* -------------------------------------------------------------------------- */
 
-const CTA = { label: "Talk to", highlight: "PAT", href: "/contact" };
+const CTA = {
+  label: "Talk to ",
+  highlight: "PAT",
+  href: "/contact",
+};
 
 type NavLink = { label: string; href: string };
+
 type NavGroup = {
   label: string;
   items: { label: string; description?: string; href: string }[];
 };
+
 type NavEntry = NavLink | NavGroup;
 
-// Same structure as the reference site. Point the hrefs at your own pages.
-// Add a `description` to any menu item to show a second line under it.
 const NAV: NavEntry[] = [
-  { label: "Auron", href: "/auron" },
-  { label: "Scorpio", href: "/scorpio" },
   {
-    label: "Solutions",
+    label: "Services",
     items: [
-      { label: "Zen Platform", href: "/solutions/zen-platform" },
-      { label: "EPC Industry", href: "/solutions/epc-industry" },
-      { label: "Product Engineering", href: "/solutions/product-engineering" },
-      { label: "Farm Lending", href: "/solutions/farm-lending" },
+      {
+        label: "Portfolio Websites",
+        description: "Showcase your work and personal brand",
+        href: "/services/portfolio-websites",
+      },
+      {
+        label: "Business Websites",
+        description: "Professional websites for growing businesses",
+        href: "/services/business-websites",
+      },
+      {
+        label: "E-commerce Websites",
+        description: "Online stores built to sell",
+        href: "/services/ecommerce-websites",
+      },
+      {
+        label: "Website Management",
+        description: "Updates, maintenance and ongoing support",
+        href: "/services/website-management",
+      },
     ],
   },
   {
-    label: "Research",
+    label: "Pricing",
+    href: "/pricing",
+  },
+  {
+    label: "Our Work",
     items: [
-      { label: "Insights", href: "/research/insights" },
-      { label: "Case Studies", href: "/research/case-studies" },
+      {
+        label: "Projects",
+        description: "Explore websites we've built",
+        href: "/projects",
+      },
+      {
+        label: "Case Studies",
+        description: "See our work and approach",
+        href: "/case-studies",
+      },
     ],
   },
-  { label: "Latest", href: "/latest" },
-  { label: "About", href: "/about" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 
 /* -------------------------------------------------------------------------- */
-/*  Shared styles (same type size and focus ring as the footer)                */
+/*  Shared Styles                                                             */
 /* -------------------------------------------------------------------------- */
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]";
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]";
+
 const NAV_ITEM = cn(
   "rounded-md px-1 py-2 text-[15px] tracking-[-0.005em] text-[#1d1a16]/85 transition-colors",
   "hover:text-black data-[state=open]:text-black",
   FOCUS,
 );
-// One row style for every top-level item in the mobile menu, so they all share the same left edge.
-const MOBILE_ROW = "flex w-full items-center justify-between py-3.5 text-left text-lg";
+
+const MOBILE_ROW =
+  "flex w-full items-center justify-between py-3.5 text-left text-lg";
 
 /* -------------------------------------------------------------------------- */
-/*  Mobile: expandable group (Solutions / Research)                            */
+/*  Mobile Dropdown Groups                                                    */
 /* -------------------------------------------------------------------------- */
 
 function MobileGroup({ group }: { group: NavGroup }) {
@@ -97,7 +131,10 @@ function MobileGroup({ group }: { group: NavGroup }) {
         {group.label}
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-5 transition-transform duration-200", expanded && "rotate-180")}
+          className={cn(
+            "size-5 transition-transform duration-200",
+            expanded && "rotate-180",
+          )}
         />
       </button>
 
@@ -122,7 +159,9 @@ function MobileGroup({ group }: { group: NavGroup }) {
                 >
                   {item.label}
                   {item.description && (
-                    <span className="block text-sm text-[#1d1a16]/50">{item.description}</span>
+                    <span className="block text-sm text-[#1d1a16]/50">
+                      {item.description}
+                    </span>
                   )}
                 </Link>
               </SheetClose>
@@ -144,10 +183,9 @@ export default function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 font-sans text-[#1d1a16]">
-      {/* Transparent, blurred backdrop that fades out toward its bottom edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white/20 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]"
+        className="pointer-events-none absolute inset-0 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]"
       />
 
       <div
@@ -158,22 +196,31 @@ export default function Header() {
       >
         <BrandLink />
 
-        {/* Desktop nav */}
-        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-9 2xl:gap-11">
+        {/* Desktop Navigation */}
+        <nav
+          aria-label="Main"
+          className="hidden items-center gap-6 lg:flex xl:gap-9 2xl:gap-11"
+        >
           {NAV.map((entry) =>
             isGroup(entry) ? (
               <DropdownMenu key={entry.label}>
-                <DropdownMenuTrigger className={cn("group flex items-center gap-1.5", NAV_ITEM)}>
+                <DropdownMenuTrigger
+                  className={cn(
+                    "group flex items-center gap-1.5",
+                    NAV_ITEM,
+                  )}
+                >
                   {entry.label}
                   <ChevronDown
                     className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
                     aria-hidden="true"
                   />
                 </DropdownMenuTrigger>
+
                 <DropdownMenuContent
                   align="start"
                   sideOffset={12}
-                  className="w-64 rounded-2xl border-[#1d1a16]/10 bg-white/90 p-2 text-[#1d1a16] shadow-lg backdrop-blur-md"
+                  className="w-72 rounded-2xl border-[#1d1a16]/10 bg-white/90 p-2 text-[#1d1a16] shadow-lg backdrop-blur-md"
                 >
                   {entry.items.map((item) => (
                     <DropdownMenuItem
@@ -181,7 +228,10 @@ export default function Header() {
                       asChild
                       className="cursor-pointer rounded-xl p-3 focus:bg-[#1d1a16]/5"
                     >
-                      <Link href={item.href} className="flex flex-col items-start gap-0.5">
+                      <Link
+                        href={item.href}
+                        className="flex flex-col items-start gap-0.5"
+                      >
                         <span className="text-[15px] font-medium text-[#1d1a16]">
                           {item.label}
                         </span>
@@ -217,13 +267,14 @@ export default function Header() {
             <Link href={CTA.href}>
               <WandSparkles className="size-[18px]" aria-hidden="true" />
               <span>
-                {CTA.label} <span className="text-[#f0983e]">{CTA.highlight}</span>
+                {CTA.label}{" "}
+                <span className="text-[#f0983e]">{CTA.highlight}</span>
               </span>
             </Link>
           </Button>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile Navigation */}
         <div className="justify-self-end lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -245,10 +296,15 @@ export default function Header() {
                 <SheetTitle className="flex items-center gap-2.5 text-left text-xl font-medium">
                   {BRAND}
                 </SheetTitle>
-                <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                <SheetDescription className="sr-only">
+                  PAT & Co. website navigation
+                </SheetDescription>
               </SheetHeader>
 
-              <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 pt-2">
+              <nav
+                aria-label="Mobile"
+                className="flex-1 overflow-y-auto px-6 pt-2"
+              >
                 <ul className="flex flex-col">
                   {NAV.map((entry) =>
                     isGroup(entry) ? (
@@ -258,7 +314,9 @@ export default function Header() {
                         <SheetClose asChild>
                           <Link
                             href={entry.href}
-                            aria-current={pathname === entry.href ? "page" : undefined}
+                            aria-current={
+                              pathname === entry.href ? "page" : undefined
+                            }
                             className={cn(MOBILE_ROW, "rounded-md", FOCUS)}
                           >
                             {entry.label}
@@ -279,7 +337,10 @@ export default function Header() {
                     <Link href={CTA.href}>
                       <WandSparkles className="size-[18px]" aria-hidden="true" />
                       <span>
-                        {CTA.label} <span className="text-[#f0983e]">{CTA.highlight}</span>
+                        {CTA.label}{" "}
+                        <span className="text-[#f0983e]">
+                          {CTA.highlight}
+                        </span>
                       </span>
                     </Link>
                   </Button>
