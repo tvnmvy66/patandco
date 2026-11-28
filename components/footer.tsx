@@ -1,10 +1,10 @@
 import Link from "next/link";
 
+import { BRAND, BrandLink, CONTAINER } from "@/components/brand";
+
 /* -------------------------------------------------------------------------- */
 /*  Content — edit this block, the markup below doesn't need to change         */
 /* -------------------------------------------------------------------------- */
-
-const BRAND = "PAT & Co.";
 
 // Placeholder tagline — replace with your own line (one string per line).
 const TAGLINE = ["Three minds,", "one studio."];
@@ -14,40 +14,39 @@ const SOCIALS = [
   { label: "X (formerly Twitter)", href: "https://x.com/", icon: "x" },
 ] as const;
 
-// Placeholder links — replace with your own pages.
+// Same two link columns as the reference site. Point the hrefs at your own pages.
 const LINK_COLUMNS: { label: string; href: string }[][] = [
   [
     { label: "Home Page", href: "/" },
-    { label: "Services", href: "/services" },
-    { label: "Work", href: "/work" },
-    { label: "Solutions", href: "/solutions" },
-    { label: "Research", href: "/research" },
-    { label: "Latest", href: "/latest" },
+    { label: "Scorpio", href: "/scorpio" },
+    { label: "Auron", href: "/auron" },
+    { label: "Zen Platform", href: "/solutions/zen-platform" },
+    { label: "EPC Industry", href: "/solutions/epc-industry" },
+    { label: "Product Engineering", href: "/solutions/product-engineering" },
+    { label: "Farm Lending", href: "/solutions/farm-lending" },
   ],
   [
-    { label: "Blogs", href: "/blogs" },
-    { label: "Case Studies", href: "/case-studies" },
+    { label: "Blogs", href: "/research/insights" },
+    { label: "Case Studies", href: "/research/case-studies" },
     { label: "About", href: "/about" },
     { label: "Careers", href: "/careers" },
-    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Contact Us", href: "/contact" },
   ],
 ];
 
 /* -------------------------------------------------------------------------- */
-/*  Icons                                                                      */
+/*  Shared styles (same type size and focus ring as the header)                */
 /* -------------------------------------------------------------------------- */
 
-// Placeholder mark: three dots for the three people behind PAT.
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" className={className} fill="currentColor">
-      <circle cx="20" cy="9" r="7" />
-      <circle cx="9" cy="29" r="7" />
-      <circle cx="31" cy="29" r="7" />
-    </svg>
-  );
-}
+const LINK =
+  "rounded-sm text-[15px] leading-6 text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]";
+const HEADING = "text-[15px] font-semibold leading-6";
+const LIST = "flex flex-col gap-3.5";
+
+/* -------------------------------------------------------------------------- */
+/*  Icons                                                                      */
+/* -------------------------------------------------------------------------- */
 
 function SocialIcon({ name }: { name: "linkedin" | "x" }) {
   return (
@@ -72,70 +71,64 @@ function SocialIcon({ name }: { name: "linkedin" | "x" }) {
 /* -------------------------------------------------------------------------- */
 
 export default function Footer() {
-  const linkClass =
-    "rounded-sm text-base leading-6 text-white/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]";
-
   return (
-    <footer className="bg-[#1d1a16] text-white">
-      <div className="mx-auto grid w-full max-w-300 gap-14 px-6 py-14 lg:grid-cols-[1fr_auto] lg:gap-24 lg:py-[96px]">
-        {/* Left: brand, tagline, copyright */}
-        <div className="flex flex-col justify-between gap-12">
-          <Link
-            href="/"
-            aria-label={`${BRAND} home`}
-            className="flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]"
-          >
-            <LogoMark className="size-8" />
-            <span className="text-[26px] font-medium leading-none tracking-[-0.02em]">
-              {BRAND}
-            </span>
-          </Link>
+    <footer className="bg-[#1d1a16] font-sans text-white">
+      <div className={CONTAINER}>
+        <div className="grid gap-12 py-12 lg:grid-cols-[1fr_auto] lg:gap-24 lg:pb-16 lg:pt-24">
+          {/* Left: brand on top, tagline at the bottom */}
+          <div className="flex flex-col justify-between gap-10">
+            <BrandLink />
 
-          <p className="text-[34px] font-light leading-[0.95] tracking-[-0.02em] sm:text-[44px]">
-            {TAGLINE.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
-          </p>
-
-          <p className="text-[15px] text-white/90">
-            Copyright © {2026} {BRAND} All rights reserved.
-          </p>
-        </div>
-
-        {/* Right: socials + link columns */}
-        <div className="grid grid-cols-2 gap-x-12 gap-y-10 sm:flex sm:gap-x-12 lg:gap-x-[48px]">
-          <div>
-            <h2 className="mb-[18px] text-base font-semibold leading-6">Follow Us</h2>
-            <ul className="flex flex-col gap-[18px]">
-              {SOCIALS.map((s) => (
-                <li key={s.label}>
-                  <Link
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${linkClass} flex items-center gap-2`}
-                  >
-                    <SocialIcon name={s.icon} />
-                    {s.label}
-                  </Link>
-                </li>
+            <p className="text-[34px] font-light leading-[0.95] tracking-[-0.02em] sm:text-[44px]">
+              {TAGLINE.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
               ))}
-            </ul>
+            </p>
           </div>
 
-          {LINK_COLUMNS.map((col, i) => (
-            <ul key={i} className="flex flex-col gap-[18px] sm:pr-4">
-              {col.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ))}
+          {/* Right: laptop = Follow Us + two link columns in one row.
+              Mobile/tablet = Follow Us on top, link columns side by side below. */}
+          <div className="grid grid-cols-2 gap-x-12 gap-y-10 sm:gap-x-20 lg:flex lg:items-start lg:gap-x-12">
+            <div className="col-span-2 lg:col-span-1">
+              <h2 className={`${HEADING} mb-3.5`}>Follow Us</h2>
+              <ul className={LIST}>
+                {SOCIALS.map((s) => (
+                  <li key={s.label}>
+                    <Link
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${LINK} flex items-center gap-2`}
+                    >
+                      <SocialIcon name={s.icon} />
+                      {s.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {LINK_COLUMNS.map((col, i) => (
+              <ul key={i} className={LIST}>
+                {col.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={LINK}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom-most bar */}
+        <div className="border-t border-white/10 py-6">
+          <p className="text-sm text-white/70">
+            Copyright © {new Date().getFullYear()} {BRAND} All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

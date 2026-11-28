@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, WandSparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { BRAND, BrandLink, CONTAINER } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -17,48 +18,44 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 /* -------------------------------------------------------------------------- */
 /*  Content — edit this block, the markup below doesn't need to change         */
 /* -------------------------------------------------------------------------- */
 
-const BRAND = "PAT & Co.";
 const CTA = { label: "Talk to", highlight: "PAT", href: "/contact" };
 
 type NavLink = { label: string; href: string };
 type NavGroup = {
   label: string;
-  items: { label: string; description: string; href: string }[];
+  items: { label: string; description?: string; href: string }[];
 };
 type NavEntry = NavLink | NavGroup;
 
-// Placeholder navigation — replace with your own pages.
+// Same structure as the reference site. Point the hrefs at your own pages.
+// Add a `description` to any menu item to show a second line under it.
 const NAV: NavEntry[] = [
-  { label: "Services", href: "/services" },
-  { label: "Work", href: "/work" },
+  { label: "Auron", href: "/auron" },
+  { label: "Scorpio", href: "/scorpio" },
   {
     label: "Solutions",
     items: [
-      { label: "Web apps", description: "Fast, accessible websites and apps", href: "/solutions/web" },
-      { label: "Mobile", description: "Cross-platform mobile products", href: "/solutions/mobile" },
-      { label: "Consulting", description: "Architecture and technical advice", href: "/solutions/consulting" },
+      { label: "Zen Platform", href: "/solutions/zen-platform" },
+      { label: "EPC Industry", href: "/solutions/epc-industry" },
+      { label: "Product Engineering", href: "/solutions/product-engineering" },
+      { label: "Farm Lending", href: "/solutions/farm-lending" },
     ],
   },
   {
     label: "Research",
     items: [
-      { label: "Articles", description: "Notes on what we are learning", href: "/research/articles" },
-      { label: "Experiments", description: "Prototypes and side projects", href: "/research/experiments" },
+      { label: "Insights", href: "/research/insights" },
+      { label: "Case Studies", href: "/research/case-studies" },
     ],
   },
   { label: "Latest", href: "/latest" },
@@ -68,17 +65,72 @@ const NAV: NavEntry[] = [
 const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 
 /* -------------------------------------------------------------------------- */
-/*  Logo — placeholder mark: three dots for the three people behind PAT        */
-/*  Replace with your real logo (SVG or <Image>) when you have one.            */
+/*  Shared styles (same type size and focus ring as the footer)                */
 /* -------------------------------------------------------------------------- */
 
-function LogoMark({ className }: { className?: string }) {
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0983e]";
+const NAV_ITEM = cn(
+  "rounded-md px-1 py-2 text-[15px] tracking-[-0.005em] text-[#1d1a16]/85 transition-colors",
+  "hover:text-black data-[state=open]:text-black",
+  FOCUS,
+);
+// One row style for every top-level item in the mobile menu, so they all share the same left edge.
+const MOBILE_ROW = "flex w-full items-center justify-between py-3.5 text-left text-lg";
+
+/* -------------------------------------------------------------------------- */
+/*  Mobile: expandable group (Solutions / Research)                            */
+/* -------------------------------------------------------------------------- */
+
+function MobileGroup({ group }: { group: NavGroup }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const panelId = React.useId();
+
   return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" className={className} fill="currentColor">
-      <circle cx="20" cy="9" r="7" />
-      <circle cx="9" cy="29" r="7" />
-      <circle cx="31" cy="29" r="7" />
-    </svg>
+    <li>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={() => setExpanded((v) => !v)}
+        className={cn(MOBILE_ROW, "rounded-md", FOCUS)}
+      >
+        {group.label}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-5 transition-transform duration-200", expanded && "rotate-180")}
+        />
+      </button>
+
+      <div
+        id={panelId}
+        className={cn(
+          "grid transition-[grid-template-rows] duration-200",
+          expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <ul className="overflow-hidden">
+          {group.items.map((item) => (
+            <li key={item.href}>
+              <SheetClose asChild>
+                <Link
+                  href={item.href}
+                  tabIndex={expanded ? 0 : -1}
+                  className={cn(
+                    "block rounded-md py-2.5 text-base text-[#1d1a16]/70 transition-colors hover:text-[#1d1a16]",
+                    FOCUS,
+                  )}
+                >
+                  {item.label}
+                  {item.description && (
+                    <span className="block text-sm text-[#1d1a16]/50">{item.description}</span>
+                  )}
+                </Link>
+              </SheetClose>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 }
 
@@ -90,47 +142,28 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
 
-  const navText =
-    "text-[#1d1a16]/85 hover:text-black data-[state=open]:text-black";
-  const focusRing = "focus-visible:ring-[#1d1a16]/40";
-
   return (
-    <header className="fixed inset-x-0 top-0 z-50 text-[#1d1a16]">
+    <header className="fixed inset-x-0 top-0 z-50 font-sans text-[#1d1a16]">
       {/* Transparent, blurred backdrop that fades out toward its bottom edge */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-white/20 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,#000_60%,transparent)]"
       />
 
-      {/* Content row: 1445px wide at a 1901px viewport, like the reference */}
-      <div className="relative mx-auto grid h-20 w-full max-w-300 grid-cols-[1fr_auto] items-center px-6 lg:h-[150px] lg:grid-cols-[1fr_auto_1fr]">
-        {/* Brand */}
-        <Link
-          href="/"
-          aria-label={`${BRAND} home`}
-          className={cn(
-            "flex w-fit items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2",
-            focusRing,
-          )}
-        >
-          <LogoMark className="size-8" />
-          <span className="text-[26px] font-medium leading-none tracking-[-0.02em]">
-            {BRAND}
-          </span>
-        </Link>
+      <div
+        className={cn(
+          CONTAINER,
+          "relative grid h-[72px] grid-cols-[1fr_auto] items-center lg:h-[88px] lg:grid-cols-[1fr_auto_1fr] 2xl:h-[112px]",
+        )}
+      >
+        <BrandLink />
 
         {/* Desktop nav */}
-        <nav aria-label="Main" className="hidden items-center gap-11 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-9 2xl:gap-11">
           {NAV.map((entry) =>
             isGroup(entry) ? (
               <DropdownMenu key={entry.label}>
-                <DropdownMenuTrigger
-                  className={cn(
-                    "group flex items-center gap-1.5 rounded-md px-1 py-2 text-[15px] tracking-[-0.005em] outline-none transition-colors focus-visible:ring-2",
-                    navText,
-                    focusRing,
-                  )}
-                >
+                <DropdownMenuTrigger className={cn("group flex items-center gap-1.5", NAV_ITEM)}>
                   {entry.label}
                   <ChevronDown
                     className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180"
@@ -139,8 +172,8 @@ export default function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
-                  sideOffset={14}
-                  className="w-72 rounded-2xl border-[#1d1a16]/10 bg-white/90 p-2 text-[#1d1a16] shadow-lg backdrop-blur-md"
+                  sideOffset={12}
+                  className="w-64 rounded-2xl border-[#1d1a16]/10 bg-white/90 p-2 text-[#1d1a16] shadow-lg backdrop-blur-md"
                 >
                   {entry.items.map((item) => (
                     <DropdownMenuItem
@@ -152,9 +185,11 @@ export default function Header() {
                         <span className="text-[15px] font-medium text-[#1d1a16]">
                           {item.label}
                         </span>
-                        <span className="text-sm font-normal text-[#1d1a16]/60">
-                          {item.description}
-                        </span>
+                        {item.description && (
+                          <span className="text-sm font-normal text-[#1d1a16]/60">
+                            {item.description}
+                          </span>
+                        )}
                       </Link>
                     </DropdownMenuItem>
                   ))}
@@ -165,11 +200,7 @@ export default function Header() {
                 key={entry.href}
                 href={entry.href}
                 aria-current={pathname === entry.href ? "page" : undefined}
-                className={cn(
-                  "rounded-md px-1 py-2 text-[15px] tracking-[-0.005em] transition-colors focus-visible:outline-none focus-visible:ring-2",
-                  navText,
-                  focusRing,
-                )}
+                className={NAV_ITEM}
               >
                 {entry.label}
               </Link>
@@ -181,7 +212,7 @@ export default function Header() {
         <div className="hidden justify-self-end lg:block">
           <Button
             asChild
-            className="h-[50px] rounded-full bg-[#1d1a16] px-5 text-[15px] font-semibold text-white hover:bg-[#2c2721] focus-visible:ring-[#f0983e]"
+            className="h-11 rounded-full bg-[#1d1a16] px-5 text-[15px] font-semibold text-white hover:bg-[#2c2721] focus-visible:ring-[#f0983e] xl:h-[50px]"
           >
             <Link href={CTA.href}>
               <WandSparkles className="size-[18px]" aria-hidden="true" />
@@ -200,71 +231,50 @@ export default function Header() {
                 variant="ghost"
                 size="icon"
                 aria-label="Open menu"
-                className="size-11 rounded-full text-[#1d1a16] hover:bg-[#1d1a16]/10"
+                className="-mr-2 size-11 rounded-full text-[#1d1a16] hover:bg-[#1d1a16]/10"
               >
                 <Menu className="size-6" />
               </Button>
             </SheetTrigger>
+
             <SheetContent
               side="right"
-              className="w-[88%] max-w-sm border-l-[#1d1a16]/10 bg-white p-0 text-[#1d1a16]"
+              className="w-[86%] max-w-sm gap-0 border-0 bg-white p-0 text-[#1d1a16] shadow-2xl"
             >
-              <SheetHeader className="px-6 pt-6">
+              <SheetHeader className="px-6 pb-2 pt-6">
                 <SheetTitle className="flex items-center gap-2.5 text-left text-xl font-medium">
-                  <LogoMark className="size-6" />
                   {BRAND}
                 </SheetTitle>
+                <SheetDescription className="sr-only">Site navigation</SheetDescription>
               </SheetHeader>
 
-              <div className="flex h-full flex-col px-6 pb-8 pt-4">
-                <Accordion type="multiple" className="w-full">
+              <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 pt-2">
+                <ul className="flex flex-col">
                   {NAV.map((entry) =>
                     isGroup(entry) ? (
-                      <AccordionItem
-                        key={entry.label}
-                        value={entry.label}
-                        className="border-[#1d1a16]/10"
-                      >
-                        <AccordionTrigger className="py-4 text-lg font-normal hover:no-underline">
-                          {entry.label}
-                        </AccordionTrigger>
-                        <AccordionContent className="pb-2">
-                          <ul className="flex flex-col">
-                            {entry.items.map((item) => (
-                              <li key={item.href}>
-                                <SheetClose asChild>
-                                  <Link href={item.href} className="block rounded-lg py-2.5">
-                                    <span className="block text-base">{item.label}</span>
-                                    <span className="block text-sm text-[#1d1a16]/60">
-                                      {item.description}
-                                    </span>
-                                  </Link>
-                                </SheetClose>
-                              </li>
-                            ))}
-                          </ul>
-                        </AccordionContent>
-                      </AccordionItem>
+                      <MobileGroup key={entry.label} group={entry} />
                     ) : (
-                      <div key={entry.href} className="border-b border-[#1d1a16]/10">
+                      <li key={entry.href}>
                         <SheetClose asChild>
                           <Link
                             href={entry.href}
-                            className="block py-4 text-lg"
                             aria-current={pathname === entry.href ? "page" : undefined}
+                            className={cn(MOBILE_ROW, "rounded-md", FOCUS)}
                           >
                             {entry.label}
                           </Link>
                         </SheetClose>
-                      </div>
+                      </li>
                     ),
                   )}
-                </Accordion>
+                </ul>
+              </nav>
 
+              <div className="px-6 pb-8 pt-6">
                 <SheetClose asChild>
                   <Button
                     asChild
-                    className="mt-8 h-12 w-full rounded-full bg-[#1d1a16] text-base font-semibold text-white hover:bg-[#2c2721]"
+                    className="h-12 w-full rounded-full bg-[#1d1a16] text-base font-semibold text-white hover:bg-[#2c2721]"
                   >
                     <Link href={CTA.href}>
                       <WandSparkles className="size-[18px]" aria-hidden="true" />
